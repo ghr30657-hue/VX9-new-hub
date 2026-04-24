@@ -1,0 +1,308 @@
+-- VC9 NEW CLEAN (FIXED + STABLE + FUN FIX)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+
+local lp = Players.LocalPlayer
+
+------------------------------------------------
+-- 🌫 LOADING
+------------------------------------------------
+
+local blur = Instance.new("BlurEffect", Lighting)
+blur.Size = 0
+
+TweenService:Create(blur, TweenInfo.new(0.3), {Size = 20}):Play()
+task.wait(2)
+TweenService:Create(blur, TweenInfo.new(0.3), {Size = 0}):Play()
+
+------------------------------------------------
+-- 📦 UI
+------------------------------------------------
+
+local Libary = loadstring(game:HttpGet("https://raw.githubusercontent.com/kllooep/Fjjzxda6/refs/heads/main/DovEn529"))()
+
+local Window = Libary:MakeWindow({
+Title = "VC9 NEW",
+SubTitle = "by Ghaithhicry",
+LoadText = "Loading VC9...",
+Flags = "VC9_NEW"
+})
+
+Window:AddMinimizeButton({
+Button = { Image = "rbxassetid://133720697", BackgroundTransparency = 0 },
+Corner = { CornerRadius = UDim.new(35, 1) },
+})
+
+------------------------------------------------
+-- 🛡 TAB
+------------------------------------------------
+
+local InfoTab = Window:MakeTab({
+Title = "🛡 مضادات",
+Icon = "rbxassetid://10723415903"
+})
+
+local voidOn, flingOn, sitOn = false, false, false
+
+InfoTab:AddToggle({Name="🛡 Anti Void",Callback=function(v) voidOn=v end})
+InfoTab:AddToggle({Name="💥 Anti Fling",Callback=function(v) flingOn=v end})
+InfoTab:AddToggle({Name="🪑 Anti Sit",Callback=function(v) sitOn=v end})
+
+------------------------------------------------
+-- 🎮 PLAYER TAB
+------------------------------------------------
+
+local PlayerTab = Window:MakeTab({
+Title = "🎮 Player",
+Icon = "rbxassetid://10723415903"
+})
+
+local speedValue, jumpValue, gravityValue = 16, 50, 196.2
+local noclip, infiniteJump = false, false
+
+local fly = false
+local flySpeed = 60
+local flyConn
+
+PlayerTab:AddSlider({Name="🏃 Speed",Min=16,Max=300,Default=16,Callback=function(v) speedValue=v end})
+PlayerTab:AddSlider({Name="🦘 Jump",Min=50,Max=300,Default=50,Callback=function(v) jumpValue=v end})
+PlayerTab:AddSlider({Name="🌍 Gravity",Min=50,Max=300,Default=196.2,Callback=function(v) gravityValue=v end})
+
+PlayerTab:AddToggle({Name="🟡 Noclip",Callback=function(v) noclip=v end})
+PlayerTab:AddToggle({Name="🦘 Infinite Jump",Callback=function(v) infiniteJump=v end})
+
+------------------------------------------------
+-- ✈️ FLY
+------------------------------------------------
+
+PlayerTab:AddToggle({
+Name = "✈️ Fly Infinite Yield",
+Default = false,
+Callback = function(v)
+
+fly = v
+
+local char = lp.Character
+if not char then return end
+
+local hrp = char:FindFirstChild("HumanoidRootPart")
+if not hrp then return end
+
+if hrp:FindFirstChild("FlyVelocity") then hrp.FlyVelocity:Destroy() end
+if hrp:FindFirstChild("FlyGyro") then hrp.FlyGyro:Destroy() end
+if flyConn then flyConn:Disconnect() flyConn = nil end
+
+if v then
+    local bv = Instance.new("BodyVelocity")
+    bv.Name = "FlyVelocity"
+    bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+    bv.Velocity = Vector3.zero
+    bv.Parent = hrp
+
+    local bg = Instance.new("BodyGyro")
+    bg.Name = "FlyGyro"
+    bg.MaxTorque = Vector3.new(1e5,1e5,1e5)
+    bg.P = 1500
+    bg.Parent = hrp
+
+    flyConn = RunService.RenderStepped:Connect(function()
+        if not fly then return end
+
+        local cam = workspace.CurrentCamera
+        bg.CFrame = cam.CFrame
+
+        local move = Vector3.zero
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += cam.CFrame.RightVector end
+
+        if move.Magnitude > 0 then
+            bv.Velocity = move.Unit * flySpeed
+        else
+            bv.Velocity = Vector3.zero
+        end
+    end)
+end
+
+end
+})
+
+------------------------------------------------
+-- 🧠 INFINITE JUMP
+------------------------------------------------
+
+UserInputService.JumpRequest:Connect(function()
+if infiniteJump then
+local hum = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
+if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+end
+end)
+
+------------------------------------------------
+-- 🔁 RESPAWN
+------------------------------------------------
+
+lp.CharacterAdded:Connect(function(char)
+task.wait(0.5)
+local hum = char:WaitForChild("Humanoid")
+
+hum.UseJumpPower = true
+hum.WalkSpeed = speedValue
+hum.JumpPower = jumpValue
+workspace.Gravity = gravityValue
+end)
+
+------------------------------------------------
+-- ⚙️ LOOP
+------------------------------------------------
+
+RunService.Heartbeat:Connect(function()
+
+local char = lp.Character
+if not char then return end
+
+local hrp = char:FindFirstChild("HumanoidRootPart")
+local hum = char:FindFirstChildOfClass("Humanoid")
+if not hrp or not hum then return end
+
+if voidOn and hrp.Position.Y < -50 then
+hrp.CFrame = CFrame.new(0,50,0)
+hrp.Velocity = Vector3.zero
+end
+
+if flingOn then
+hrp.Velocity = Vector3.new(
+math.clamp(hrp.Velocity.X,-60,60),
+math.clamp(hrp.Velocity.Y,-60,60),
+math.clamp(hrp.Velocity.Z,-60,60)
+)
+end
+
+if sitOn and hum.Sit then
+hum.Sit = false
+end
+
+hum.UseJumpPower = true
+hum.WalkSpeed = speedValue
+hum.JumpPower = jumpValue
+workspace.Gravity = gravityValue
+
+if noclip then
+for _,v in pairs(char:GetDescendants()) do
+if v:IsA("BasePart") then
+v.CanCollide = false
+end
+end
+end
+
+end)
+
+------------------------------------------------
+-- 🎉 المرح (FIXED WORKING)
+------------------------------------------------
+
+local FunTab = Window:MakeTab({
+Title = "🎉 المرح",
+Icon = "rbxassetid://10723415903"
+})
+
+local selectedPlayer = nil
+local cam = workspace.CurrentCamera
+local spectating = false
+local follow = false
+
+FunTab:AddLabel("👥 اختر لاعب:")
+
+local function loadPlayers()
+for _,p in pairs(game.Players:GetPlayers()) do
+if p ~= lp then
+FunTab:AddButton({
+Name = p.Name,
+Callback = function()
+selectedPlayer = p.Name
+end
+})
+end
+end
+end
+
+loadPlayers()
+
+game.Players.PlayerAdded:Connect(function()
+task.wait(0.5)
+loadPlayers()
+end)
+
+game.Players.PlayerRemoving:Connect(function()
+task.wait(0.5)
+loadPlayers()
+end)
+
+FunTab:AddButton({
+Name = "🚀 الذهاب للاعب",
+Callback = function()
+if not selectedPlayer then return end
+
+local target = game.Players:FindFirstChild(selectedPlayer)
+if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+lp.Character:MoveTo(target.Character.HumanoidRootPart.Position + Vector3.new(3,0,3))
+end
+end
+})
+
+FunTab:AddToggle({
+Name = "👁 مراقبة اللاعب",
+Default = false,
+Callback = function(v)
+
+spectating = v
+
+if not v then
+cam.CameraSubject = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
+return
+end
+
+task.spawn(function()
+while spectating do
+task.wait(0.2)
+
+local target = game.Players:FindFirstChild(selectedPlayer)
+if target and target.Character then
+local hum = target.Character:FindFirstChildOfClass("Humanoid")
+if hum then
+cam.CameraSubject = hum
+end
+end
+end
+end)
+
+end
+})
+
+FunTab:AddToggle({
+Name = "🧭 تتبع اللاعب",
+Default = false,
+Callback = function(v)
+
+follow = v
+
+task.spawn(function()
+while follow do
+task.wait(0.15)
+
+local target = game.Players:FindFirstChild(selectedPlayer)
+if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+lp.Character:MoveTo(target.Character.HumanoidRootPart.Position + Vector3.new(3,0,3))
+end
+
+end
+end)
+
+end
+})
